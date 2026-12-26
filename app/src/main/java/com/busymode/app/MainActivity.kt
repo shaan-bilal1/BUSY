@@ -1,4 +1,4 @@
-[24/12/2026 17:01] Mcnight: package com.busymode.app
+ package com.busymode.app
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
