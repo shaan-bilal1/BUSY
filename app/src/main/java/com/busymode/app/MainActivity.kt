@@ -30,7 +30,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun BusyApp() {
     val ctx = LocalContext.current
-val prefs = ctx.getSharedPreferences("busy", MODE_PRIVATE)
+val prefs = ctx.getSharedPreferences("busy", Context.MODE_PRIVATE)
 var isOn by remember { mutableStateOf(prefs.getBoolean("isOn", false)) }
 
 LaunchedEffect(isOn) {
