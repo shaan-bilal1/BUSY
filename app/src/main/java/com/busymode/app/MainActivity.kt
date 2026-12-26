@@ -82,7 +82,7 @@ fun BusyApp() {
             Spacer(Modifier.height(20.dp))
             Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161E27)), modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
-[24/12/2026 17:01] Mcnight: Text("Data ON", color = Color.White, fontWeight = FontWeight.Bold)
+ Text("Data ON", color = Color.White, fontWeight = FontWeight.Bold)
                     Text("WhatsApp messages ON", color = Color.White)
                     Text("WhatsApp calls RING", color = Color.White)
                     Text("M-Pesa WORKS", color = Color.White)
