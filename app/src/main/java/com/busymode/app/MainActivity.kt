@@ -12,6 +12,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -27,7 +28,13 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun BusyApp() {
-    var isOn by remember { mutableStateOf(true) }
+    val ctx = LocalContext.current
+val prefs = ctx.getSharedPreferences("busy", MODE_PRIVATE)
+var isOn by remember { mutableStateOf(prefs.getBoolean("isOn", false)) }
+
+LaunchedEffect(isOn) {
+    prefs.edit().putBoolean("isOn", isOn).apply()
+}
     var isAuto by remember { mutableStateOf(false) }
     var minutes by remember { mutableStateOf(30) }
     var remaining by remember { mutableStateOf(30 * 60) }
