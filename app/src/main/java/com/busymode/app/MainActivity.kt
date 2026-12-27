@@ -51,9 +51,16 @@ fun BusyApp() {
     val prefs = remember { ctx.getSharedPreferences("busy", Context.MODE_PRIVATE) }
 
     var isOn by remember { mutableStateOf(prefs.getBoolean("isOn", false)) }
-    var isAuto by remember { mutableStateOf(false) }
-    var minutes by remember { mutableStateOf(30) }
-    var remaining by remember { mutableStateOf(30 * 60) }
+    var isAuto by remember { mutableStateOf(prefs.getBoolean("isAuto", false)) }
+var minutes by remember { mutableStateOf(prefs.getInt("minutes", 30)) }
+var autoEndTime by remember { mutableStateOf(prefs.getLong("autoEndTime", 0L)) }
+var remaining by remember {
+    mutableStateOf(
+        if (autoEndTime > System.currentTimeMillis())
+            ((autoEndTime - System.currentTimeMillis()) / 1000).toInt()
+        else 0
+    )
+}
     var tab by remember { mutableStateOf("Home") }
 
     LaunchedEffect(isOn) {
