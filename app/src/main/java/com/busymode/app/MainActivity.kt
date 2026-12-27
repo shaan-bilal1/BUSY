@@ -248,7 +248,10 @@ fun HomeContent(
     Spacer(Modifier.height(10.dp))
 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TimerModeButton("MANUAL", !isAuto, Modifier.weight(1f)) { setAuto(false) }
+        TimerModeButton("MANUAL", !isAuto, Modifier.weight(1f)) {
+    setAuto(false)
+    if (!isOn) onToggle()
+}
         TimerModeButton("AUTO TIMER", isAuto, Modifier.weight(1f)) { setAuto(true) }
     }
     Spacer(Modifier.height(10.dp))
