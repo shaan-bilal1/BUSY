@@ -1,10 +1,14 @@
- package com.busymode.app
+[27/12/2026 11:26] Mcnight: package com.busymode.app
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
 import android.content.Context
+import android.content.Intent
+import android.content.res.Configuration
+import android.os.Bundle
+import android.provider.Settings
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -13,16 +17,30 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
+val BgColor = Color(0xFF070B0E)
+val CardColor = Color(0xFF0F151A)
+val CardBorder = Color(0xFF1C262E)
+val NeonGreen = Color(0xFF00E676)
+val NeonGreenDark = Color(0xFF00A152)
+val OrangeColor = Color(0xFFFFA726)
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val prefs = getSharedPreferences("busy", MODE_PRIVATE)
+        if (!prefs.contains("whitelist")) {
+            prefs.edit().putStringSet("whitelist", setOf("112", "999", "911")).apply()
+        }
         setContent { BusyApp() }
     }
 }
@@ -30,16 +48,17 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun BusyApp() {
     val ctx = LocalContext.current
-val prefs = ctx.getSharedPreferences("busy", Context.MODE_PRIVATE)
-var isOn by remember { mutableStateOf(prefs.getBoolean("isOn", false)) }
+    val prefs = remember { ctx.getSharedPreferences("busy", Context.MODE_PRIVATE) }
 
-LaunchedEffect(isOn) {
-    prefs.edit().putBoolean("isOn", isOn).apply()
-}
+    var isOn by remember { mutableStateOf(prefs.getBoolean("isOn", false)) }
     var isAuto by remember { mutableStateOf(false) }
     var minutes by remember { mutableStateOf(30) }
     var remaining by remember { mutableStateOf(30 * 60) }
     var tab by remember { mutableStateOf("Home") }
+
+    LaunchedEffect(isOn) {
+        prefs.edit().putBoolean("isOn", isOn).apply()
+    }
 
     LaunchedEffect(isOn, isAuto) {
         if (isOn && isAuto) {
@@ -49,70 +68,288 @@ LaunchedEffect(isOn) {
                 remaining--
             }
             if (remaining == 0) {
-    isOn = false
-    isAuto = false
-}
+                isOn = false
+                isAuto = false
+            }
         }
     }
 
     Column(
-        Modifier.fillMaxSize().background(Color(0xFF0B0F14)).padding(20.dp),
+        Modifier.fillMaxSize().background(BgColor).padding(horizontal = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("Busy Mode", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
-        Text("Block normal calls. Keep WhatsApp and internet on.", color = Color.Gray, fontSize = 13.sp)
-        Spacer(Modifier.height(24.dp))
+        Spacer(Modifier.height(18.dp))
 
-        if (tab == "Home") {
+        // Header
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(220.dp).background(if (isOn) Color(0xFF00C853) else Color(0xFFD32F2F), CircleShape)
-                    .clickable { isOn = !isOn },
+                Modifier.size(44.dp).background(CardColor, CircleShape)
+                    .border(1.dp, CardBorder, CircleShape),
                 contentAlignment = Alignment.Center
-            ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(if (isOn) "ON" else "OFF", color = Color.White, fontSize = 44.sp, fontWeight = FontWeight.Bold)
-                    Text(if (isOn) "BLOCKING" else "TAP TO BLOCK", color = Color.White, fontSize = 14.sp)
-                    if (isOn && isAuto) Text(String.format("%02d:%02d:%02d", remaining/3600, (remaining%3600)/60, remaining%60), color = Color.White)
+            ) { Text("🔔", fontSize = 18.sp) }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text("BUSY MODE", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(8.dp).background(NeonGreen, CircleShape))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Incoming Call Blocker", color = Color(0xFF8A96A3), fontSize = 12.sp)
                 }
             }
-            Spacer(Modifier.height(20.dp))
-            Row {
-                Button(onClick = { isAuto = false }, colors = ButtonDefaults.buttonColors(containerColor = if (!isAuto) Color(0xFF00C853) else Color.DarkGray)) { Text("MANUAL") }
-                Spacer(Modifier.width(10.dp))
-                Button(onClick = { isAuto = true; minutes = 30; isOn = true }, colors = ButtonDefaults.buttonColors(containerColor = if (isAuto) Color(0xFF00C853) else Color.DarkGray)) { Text("AUTO TIMER") }
-            }
-            if (isAuto) {
-                Spacer(Modifier.height(10.dp))
-                Row {
-                    listOf(30, 60, 120, 240, 480).forEach { m ->
-                        Text(if (m < 60) "${m}m" else "${m/60}h", color = if (minutes == m) Color.Green else Color.White,
-                            modifier = Modifier.padding(8.dp).clickable { minutes = m; remaining = m * 60 })
-                    }
-                }
-            }
-            Spacer(Modifier.height(20.dp))
-            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFF161E27)), modifier = Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(16.dp)) {
- Text("Data ON", color = Color.White, fontWeight = FontWeight.Bold)
-                    Text("WhatsApp messages ON", color = Color.White)
-                    Text("WhatsApp calls RING", color = Color.White)
-                    Text("M-Pesa WORKS", color = Color.White)
-                }
-            }
+            Box(
+                Modifier.size(44.dp).background(CardColor, CircleShape)
+                    .border(1.dp, CardBorder, CircleShape)
+                    .clickable { tab = "Settings" },
+                contentAlignment = Alignment.Center
+            ) { Text("⚙️", fontSize = 18.sp) }
+        }
+
+        Spacer(Modifier.height(20.dp))
+[27/12/2026 11:26] Mcnight: if (tab == "Home") {
+            HomeContent(
+                isOn = isOn, onToggle = { isOn = !isOn },
+                isAuto = isAuto, setAuto = { isAuto = it },
+                minutes = minutes, setMinutes = { m ->
+                    minutes = m; remaining = m * 60; isAuto = true; isOn = true
+                },
+                remaining = remaining
+            )
+        } else if (tab == "History") {
+            PlaceholderScreen("History", "Blocked calls will show here.\n0 calls blocked this week.")
+        } else if (tab == "Whitelist") {
+            PlaceholderScreen("Whitelist", "Emergency numbers that always ring.\nDefault: 112, 999, 911")
         } else {
-            Text(tab, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-            Text(when(tab){
-                "History" -> "Blocked calls will show here."
-                "Whitelist" -> "Emergency numbers that always ring."
-                else -> "Auto SMS, Caller Hears, Widget, Sleep Schedule."
-            }, color = Color.Gray)
+            PlaceholderScreen("Settings", "Auto SMS Reply, Caller Hears, Widget, Sleep Schedule.")
         }
 
         Spacer(Modifier.weight(1f))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceAround) {
-            listOf("Home", "History", "Whitelist", "Settings").forEach { t ->
-                Text(t, color = if (tab == t) Color.Green else Color.White, modifier = Modifier.clickable { tab = t }.padding(8.dp))
+
+        // Bottom nav
+        Row(
+            Modifier.fillMaxWidth().padding(bottom = 14.dp, top = 8.dp),
+            horizontalArrangement = Arrangement.SpaceAround
+        ) {
+            listOf(
+                Triple("Home", "🏠", "Home"),
+                Triple("History", "🕒", "History"),
+                Triple("Whitelist", "👥", "Whitelist"),
+                Triple("Settings", "⚙️", "Settings")
+            ).forEach { (t, icon, label) ->
+                val selected = tab == t
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.clickable { tab = t }.padding(6.dp)
+                ) {
+                    Text(icon, fontSize = 18.sp)
+                    Text(
+                        label,
+                        color = if (selected) NeonGreen else Color(0xFF8A96A3),
+                        fontSize = 11.sp,
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal
+                    )
+                    Spacer(Modifier.height(3.dp))
+                    Box(
+                        Modifier.width(22.dp).height(2.dp).background(
+                            if (selected) NeonGreen else Color.Transparent,
+                            RoundedCornerShape(2.dp)
+                        )
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+fun HomeContent(
+    isOn: Boolean, onToggle: () -> Unit,
+    isAuto: Boolean, setAuto: (Boolean) -> Unit,
+    minutes: Int, setMinutes: (Int) -> Unit,
+    remaining: Int
+) {
+    val ctx = LocalContext.current
+
+    Box(
+        Modifier.size(240.dp).clip(CircleShape)
+            .background(
+                Brush.radialGradient(
+                    colors = if (isOn) listOf(Color(0x3300E676), Color.Transparent)
+                    else listOf(Color(0x33D32F2F), Color.Transparent)
+                )
+            )
+            .clickable { onToggle() },
+        contentAlignment = Alignment.Center
+    ) {
+        Box(
+            Modifier.size(200.dp).clip(CircleShape)
+                .background(CardColor)
+                .border(4.dp, if (isOn) NeonGreen else Color(0xFFD32F2F), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    if (isOn) "ON" else "OFF",
+                    color = if (isOn) NeonGreen else Color(0xFFFF5252),
+                    fontSize = 46.sp, fontWeight = FontWeight.Bold
+                )
+                Text(
+                    if (isOn) "BLOCKING" else "TAP TO BLOCK",
+                    color = Color(0xFFB0BEC5), fontSize = 12.sp, letterSpacing = 2.sp
+                )
+                if (isOn && isAuto) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        String.format("%02d:%02d:%02d", remaining / 3600, (remaining % 3600) / 60, remaining % 60),
+                        color = NeonGreen, fontSize = 14.sp, fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+        }
+    }
+[27/12/2026 11:26] Mcnight: Spacer(Modifier.height(10.dp))
+    Text(
+        if (isOn) "All normal calls blocked" else "All calls will ring normally",
+        color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold
+    )
+    Spacer(Modifier.height(4.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text("📞", fontSize = 13.sp)
+        Spacer(Modifier.width(6.dp))
+        Text(
+            if (isOn) "Caller hears Busy" else "No blocking active",
+            color = if (isOn) NeonGreen else Color(0xFF8A96A3),
+            fontSize = 13.sp
+        )
+    }
+
+    Spacer(Modifier.height(18.dp))
+
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatusCard("📶", "Data", "ON", NeonGreen, Modifier.weight(1f)) {
+            ctx.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+        }
+        StatusCard("💬", "WhatsApp", "messages ON", NeonGreen, Modifier.weight(1f)) {}
+    }
+    Spacer(Modifier.height(10.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        StatusCard("📞", "WhatsApp", "calls RING", OrangeColor, Modifier.weight(1f)) {}
+        StatusCard("💸", "M-Pesa", "WORKS", NeonGreen, Modifier.weight(1f)) {}
+    }
+
+    Spacer(Modifier.height(20.dp))
+
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text("🕒", fontSize = 14.sp)
+        Spacer(Modifier.width(6.dp))
+        Text("Busy Timer", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text("Tap to schedule", color = Color(0xFF8A96A3), fontSize = 11.sp)
+    }
+    Spacer(Modifier.height(10.dp))
+
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TimerModeButton("MANUAL", !isAuto, Modifier.weight(1f)) { setAuto(false) }
+        TimerModeButton("AUTO TIMER", isAuto, Modifier.weight(1f)) { setAuto(true) }
+    }
+    Spacer(Modifier.height(10.dp))
+
+    val options = listOf(30 to "30 min", 60 to "1 hour", 120 to "2 hours", 240 to "4 hours", 480 to "8 hours")
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.take(3).forEach { (m, label) ->
+            TimeChip(label, minutes == m && isAuto, Modifier.weight(1f)) { setMinutes(m) }
+        }
+    }
+    Spacer(Modifier.height(8.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.drop(3).forEach { (m, label) ->
+            TimeChip(label, minutes == m && isAuto, Modifier.weight(1f)) { setMinutes(m) }
+        }
+        TimeChip("🌙 Until 6am", false, Modifier.weight(1f)) { setMinutes(480) }
+    }
+
+    Spacer(Modifier.height(16.dp))
+
+    Row(
+        Modifier.fillMaxWidth().background(CardColor, RoundedCornerShape(12.dp))
+            .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text("🛡️", fontSize = 20.sp)
+        Spacer(Modifier.width(10.dp))
+        Column {
+            Text("Blocked calls are not notified", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("Callers hear a busy tone. No SMS sent.", color = Color(0xFF8A96A3), fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
+fun StatusCard(icon: String, title: String, status: String, statusColor: Color, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Row(
+        modifier.background(CardColor, RoundedCornerShape(14.dp))
+            .border(1.dp, CardBorder, RoundedCornerShape(14.dp))
+            .clickable { onClick() }
+            .padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(icon, fontSize = 20.sp)
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f)) {
+[27/12/2026 11:26] Mcnight: Text(title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text("● $status", color = statusColor, fontSize = 10.sp)
+        }
+        Box(
+            Modifier.width(36.dp).height(20.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(if (statusColor == OrangeColor) OrangeColor else NeonGreen),
+            contentAlignment = Alignment.CenterEnd
+        ) {
+            Box(Modifier.size(14.dp).padding(end = 3.dp).background(Color.White, CircleShape))
+        }
+    }
+}
+
+@Composable
+fun TimerModeButton(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.height(40.dp)
+            .background(
+                if (selected) NeonGreenDark.copy(alpha = 0.35f) else CardColor,
+                RoundedCornerShape(10.dp)
+            )
+            .border(1.dp, if (selected) NeonGreen else CardBorder, RoundedCornerShape(10.dp))
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text,
+            color = if (selected) NeonGreen else Color(0xFF8A96A3),
+            fontSize = 12.sp, fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+fun TimeChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Box(
+        modifier.height(38.dp)
+            .background(if (selected) NeonGreenDark.copy(alpha = 0.35f) else CardColor, RoundedCornerShape(10.dp))
+            .border(1.dp, if (selected) NeonGreen else CardBorder, RoundedCornerShape(10.dp))
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Text(text, color = if (selected) NeonGreen else Color(0xFF8A96A3), fontSize = 12.sp)
+    }
+}
+
+@Composable
+fun PlaceholderScreen(title: String, message: String) {
+    Column(
+        Modifier.fillMaxWidth().padding(top = 60.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(title, color = NeonGreen, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(16.dp))
+        Text(message, color = Color(0xFF8A96A3), fontSize = 14.sp, textAlign = TextAlign.Center)
     }
 }
