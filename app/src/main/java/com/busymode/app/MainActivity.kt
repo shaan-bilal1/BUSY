@@ -137,7 +137,7 @@ var remaining by remember {
        } else if (tab == "Whitelist") {
     WhitelistScreen(prefs)
         } else {
-            PlaceholderScreen("Settings", "Auto SMS Reply, Caller Hears, Widget, Sleep Schedule.")
+            SettingsScreen(prefs)
         }
 
         Spacer(Modifier.weight(1f))
