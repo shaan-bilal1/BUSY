@@ -67,19 +67,29 @@ var remaining by remember {
         prefs.edit().putBoolean("isOn", isOn).apply()
     }
 
-    LaunchedEffect(isOn, isAuto) {
-        if (isOn && isAuto) {
-            remaining = minutes * 60
-            while (remaining > 0 && isOn) {
-                delay(1000)
-                remaining--
-            }
-            if (remaining == 0) {
+    LaunchedEffect(isOn, isAuto, minutes) {
+    if (isOn && isAuto) {
+        if (autoEndTime <= System.currentTimeMillis()) {
+            autoEndTime = System.currentTimeMillis() + minutes * 60_000L
+            prefs.edit().putLong("autoEndTime", autoEndTime).apply()
+        }
+        prefs.edit().putBoolean("isAuto", true).putInt("minutes", minutes).apply()
+
+        while (isOn && isAuto) {
+            val left = ((autoEndTime - System.currentTimeMillis()) / 1000).toInt()
+            if (left <= 0) {
                 isOn = false
                 isAuto = false
+                prefs.edit().putBoolean("isAuto", false).putLong("autoEndTime", 0L).apply()
+                break
             }
+            remaining = left
+            delay(1000)
         }
+    } else {
+        prefs.edit().putBoolean("isAuto", false).apply()
     }
+}
 
     Column(
         Modifier.fillMaxSize().background(BgColor).padding(horizontal = 18.dp),
