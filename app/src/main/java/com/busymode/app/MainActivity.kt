@@ -105,7 +105,7 @@ fun BusyApp() {
         }
 
         Spacer(Modifier.height(20.dp))
-[27/12/2026 11:26] Mcnight: if (tab == "Home") {
+ if (tab == "Home") {
             HomeContent(
                 isOn = isOn, onToggle = { isOn = !isOn },
                 isAuto = isAuto, setAuto = { isAuto = it },
