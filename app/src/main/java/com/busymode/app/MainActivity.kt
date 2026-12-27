@@ -430,3 +430,77 @@ fun HistoryScreen(prefs: android.content.SharedPreferences) {
         }
     }
 }
+@Composable
+fun WhitelistScreen(prefs: android.content.SharedPreferences) {
+    var list by remember {
+        mutableStateOf(prefs.getStringSet("whitelist", setOf("112", "999", "911"))?.toSet() ?: setOf("112", "999", "911"))
+    }
+    var newNumber by remember { mutableStateOf("") }
+
+    Column(
+        Modifier.fillMaxWidth().padding(top = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("Whitelist", color = NeonGreen, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        Text("Numbers here always ring, even when Busy is ON", color = Color(0xFF8A96A3), fontSize = 12.sp)
+        Spacer(Modifier.height(16.dp))
+
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedTextField(
+                value = newNumber,
+                onValueChange = { newNumber = it },
+                placeholder = { Text("+ Add number", color = Color(0xFF8A96A3)) },
+                singleLine = true,
+                modifier = Modifier.weight(1f).background(CardColor, RoundedCornerShape(10.dp)),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = NeonGreen,
+                    unfocusedBorderColor = CardBorder,
+                    focusedTextColor = Color.White,
+                    unfocusedTextColor = Color.White
+                )
+            )
+            Spacer(Modifier.width(8.dp))
+            Button(
+                onClick = {
+                    val num = newNumber.trim()
+                    if (num.isNotEmpty()) {
+                        val updated = list + num
+                        list = updated
+                        prefs.edit().putStringSet("whitelist", updated).apply()
+                        newNumber = ""
+                    }
+                },
+                colors = ButtonDefaults.buttonColors(containerColor = NeonGreen)
+            ) {
+                Text("Add", color = Color.Black, fontWeight = FontWeight.Bold)
+            }
+        }
+
+        Spacer(Modifier.height(16.dp))
+
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+            items(list.size) { i ->
+                val num = list.toList()[i]
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                        .background(CardColor, RoundedCornerShape(12.dp))
+                        .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("⭐", fontSize = 18.sp)
+                    Spacer(Modifier.width(10.dp))
+                    Text(num, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                    Text("✕", color = Color(0xFFFF5252), fontSize = 16.sp,
+                        modifier = Modifier.clickable {
+                            val updated = list - num
+                            list = updated
+                            prefs.edit().putStringSet("whitelist", updated).apply()
+                        }
+                    )
+                }
+            }
+        }
+    }
+}
