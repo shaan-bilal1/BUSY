@@ -1,4 +1,4 @@
-[27/12/2026 11:26] Mcnight: package com.busymode.app
+ package com.busymode.app
 
 import android.content.Context
 import android.content.Intent
@@ -206,7 +206,7 @@ fun HomeContent(
             }
         }
     }
-[27/12/2026 11:26] Mcnight: Spacer(Modifier.height(10.dp))
+ Spacer(Modifier.height(10.dp))
     Text(
         if (isOn) "All normal calls blocked" else "All calls will ring normally",
         color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold
@@ -295,7 +295,7 @@ fun StatusCard(icon: String, title: String, status: String, statusColor: Color, 
         Text(icon, fontSize = 20.sp)
         Spacer(Modifier.width(8.dp))
         Column(Modifier.weight(1f)) {
-[27/12/2026 11:26] Mcnight: Text(title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+ Text(title, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text("● $status", color = statusColor, fontSize = 10.sp)
         }
         Box(
