@@ -48,7 +48,10 @@ LaunchedEffect(isOn) {
                 delay(1000)
                 remaining--
             }
-            if (remaining == 0) isOn = false
+            if (remaining == 0) {
+    isOn = false
+    isAuto = false
+}
         }
     }
 
