@@ -504,3 +504,90 @@ fun WhitelistScreen(prefs: android.content.SharedPreferences) {
         }
     }
 }
+@Composable
+fun SettingsScreen(prefs: android.content.SharedPreferences) {
+    var autoSms by remember { mutableStateOf(prefs.getBoolean("autoSms", false)) }
+    var callerHears by remember { mutableStateOf(prefs.getString("callerHears", "Busy") ?: "Busy") }
+
+    Column(
+        Modifier.fillMaxWidth().padding(top = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("Settings", color = NeonGreen, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(16.dp))
+
+        // Auto SMS Reply
+        Row(
+            Modifier.fillMaxWidth()
+                .background(CardColor, RoundedCornerShape(12.dp))
+                .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Auto SMS Reply", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("Blocked caller gets: \"I'm busy, I'll call you back.\"", color = Color(0xFF8A96A3), fontSize = 11.sp)
+            }
+            Switch(
+                checked = autoSms,
+                onCheckedChange = {
+                    autoSms = it
+                    prefs.edit().putBoolean("autoSms", it).apply()
+                },
+                colors = SwitchDefaults.colors(checkedThumbColor = NeonGreen)
+            )
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        // Caller Hears
+        Column(
+            Modifier.fillMaxWidth()
+                .background(CardColor, RoundedCornerShape(12.dp))
+                .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
+                .padding(14.dp)
+        ) {
+            Text("Caller Hears", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TimerModeButton("Busy tone", callerHears == "Busy", Modifier.weight(1f)) {
+                    callerHears = "Busy"
+                    prefs.edit().putString("callerHears", "Busy").apply()
+                }
+                TimerModeButton("Phone Off", callerHears == "PhoneOff", Modifier.weight(1f)) {
+                    callerHears = "PhoneOff"
+                    prefs.edit().putString("callerHears", "PhoneOff").apply()
+                }
+            }
+        }
+
+        Spacer(Modifier.height(12.dp))
+
+        // Sleep Schedule + Widget (coming soon placeholders)
+        Row(
+            Modifier.fillMaxWidth()
+                .background(CardColor, RoundedCornerShape(12.dp))
+                .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Sleep Schedule", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("11:00 PM to 6:00 AM (coming soon)", color = Color(0xFF8A96A3), fontSize = 11.sp)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+        Row(
+            Modifier.fillMaxWidth()
+                .background(CardColor, RoundedCornerShape(12.dp))
+                .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Quick Widget", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text("Home screen ON/OFF button (coming soon)", color = Color(0xFF8A96A3), fontSize = 11.sp)
+            }
+        }
+    }
+}
