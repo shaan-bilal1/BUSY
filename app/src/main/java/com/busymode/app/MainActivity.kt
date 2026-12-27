@@ -115,7 +115,8 @@ fun BusyApp() {
                 remaining = remaining
             )
         } else if (tab == "History") {
-            PlaceholderScreen("History", "Blocked calls will show here.\n0 calls blocked this week.")
+    HistoryScreen(prefs)
+}
         } else if (tab == "Whitelist") {
             PlaceholderScreen("Whitelist", "Emergency numbers that always ring.\nDefault: 112, 999, 911")
         } else {
