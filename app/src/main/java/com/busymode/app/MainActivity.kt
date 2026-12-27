@@ -264,7 +264,18 @@ fun HomeContent(
         options.drop(3).forEach { (m, label) ->
             TimeChip(label, minutes == m && isAuto, Modifier.weight(1f)) { setMinutes(m) }
         }
-        TimeChip("🌙 Until 6am", false, Modifier.weight(1f)) { setMinutes(480) }
+        TimeChip("🌙 Until 6am", false, Modifier.weight(1f)) {
+    val now = java.util.Calendar.getInstance()
+    val target = java.util.Calendar.getInstance().apply {
+        set(java.util.Calendar.HOUR_OF_DAY, 6)
+        set(java.util.Calendar.MINUTE, 0)
+        set(java.util.Calendar.SECOND, 0)
+    }
+    if (target.timeInMillis <= now.timeInMillis) {
+        target.add(java.util.Calendar.DAY_OF_YEAR, 1)
+    }
+    setMinutes(((target.timeInMillis - now.timeInMillis) / 60000).toInt())
+}
     }
 
     Spacer(Modifier.height(16.dp))
