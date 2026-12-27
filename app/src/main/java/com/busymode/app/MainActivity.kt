@@ -134,8 +134,8 @@ var remaining by remember {
         } else if (tab == "History") {
     HistoryScreen(prefs)
 
-        } else if (tab == "Whitelist") {
-            PlaceholderScreen("Whitelist", "Emergency numbers that always ring.\nDefault: 112, 999, 911")
+       } else if (tab == "Whitelist") {
+    WhitelistScreen(prefs)
         } else {
             PlaceholderScreen("Settings", "Auto SMS Reply, Caller Hears, Widget, Sleep Schedule.")
         }
