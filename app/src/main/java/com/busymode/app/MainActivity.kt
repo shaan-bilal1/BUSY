@@ -116,7 +116,7 @@ fun BusyApp() {
             )
         } else if (tab == "History") {
     HistoryScreen(prefs)
-}
+
         } else if (tab == "Whitelist") {
             PlaceholderScreen("Whitelist", "Emergency numbers that always ring.\nDefault: 112, 999, 911")
         } else {
