@@ -354,3 +354,48 @@ fun PlaceholderScreen(title: String, message: String) {
         Text(message, color = Color(0xFF8A96A3), fontSize = 14.sp, textAlign = TextAlign.Center)
     }
 }
+@Composable
+fun HistoryScreen(prefs: android.content.SharedPreferences) {
+    val raw = prefs.getString("history", "") ?: ""
+    val entries = raw.trim().split("\n").filter { it.isNotBlank() }
+
+    Column(
+        Modifier.fillMaxWidth().padding(top = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text("History", color = NeonGreen, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(6.dp))
+        Text("${entries.size} calls blocked recently", color = Color(0xFF8A96A3), fontSize = 12.sp)
+        Spacer(Modifier.height(16.dp))
+
+        if (entries.isEmpty()) {
+            Text("No blocked calls yet.", color = Color(0xFF8A96A3), fontSize = 14.sp)
+        } else {
+            androidx.compose.foundation.lazy.LazyColumn(
+                Modifier.fillMaxWidth().weight(1f)
+            ) {
+                items(entries.size) { i ->
+                    val parts = entries[i].split("|")
+                    val num = parts.getOrNull(0) ?: "Unknown"
+                    val time = parts.getOrNull(1) ?: ""
+                    val tone = parts.getOrNull(2) ?: "Busy"
+                    Row(
+                        Modifier.fillMaxWidth().padding(vertical = 6.dp)
+                            .background(CardColor, RoundedCornerShape(12.dp))
+                            .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
+                            .padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("📵", fontSize = 18.sp)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(num, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(time, color = Color(0xFF8A96A3), fontSize = 11.sp)
+                        }
+                        Text(tone, color = NeonGreen, fontSize = 11.sp)
+                    }
+                }
+            }
+        }
+    }
+}
