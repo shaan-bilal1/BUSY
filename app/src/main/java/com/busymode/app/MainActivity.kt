@@ -448,6 +448,8 @@ fun PlaceholderScreen(title: String, message: String) {
 fun HistoryScreen(prefs: android.content.SharedPreferences) {
     val raw = prefs.getString("history", "") ?: ""
     val entries = raw.trim().split("\n").filter { it.isNotBlank() }
+    var selectedNumber by remember { mutableStateOf<String?>(null) }
+    val ctx = LocalContext.current
 
     Column(
         Modifier.fillMaxWidth().padding(top = 20.dp),
@@ -461,11 +463,10 @@ fun HistoryScreen(prefs: android.content.SharedPreferences) {
         if (entries.isEmpty()) {
             Text("No blocked calls yet.", color = Color(0xFF8A96A3), fontSize = 14.sp)
         } else {
-            androidx.compose.foundation.lazy.LazyColumn(
-                Modifier.fillMaxWidth().weight(1f)
-            ) {
-                items(entries.size) { i ->
-                    val parts = entries[i].split("|")
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().weight(1f)) {
+                val entryList = entries
+                items(entryList.size) { i ->
+                    val parts = entryList[i].split("|")
                     val num = parts.getOrNull(0) ?: "Unknown"
                     val time = parts.getOrNull(1) ?: ""
                     val tone = parts.getOrNull(2) ?: "Busy"
@@ -473,6 +474,7 @@ fun HistoryScreen(prefs: android.content.SharedPreferences) {
                         Modifier.fillMaxWidth().padding(vertical = 6.dp)
                             .background(CardColor, RoundedCornerShape(12.dp))
                             .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
+                            .clickable { selectedNumber = num }
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -487,6 +489,28 @@ fun HistoryScreen(prefs: android.content.SharedPreferences) {
                 }
             }
         }
+    }
+
+    selectedNumber?.let { num ->
+        AlertDialog(
+            onDismissRequest = { selectedNumber = null },
+            title = { Text("Call $num?") },
+            text = { Text("Choose how to proceed") },
+            confirmButton = {
+                TextButton(onClick = {
+                    val intent = Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$num"))
+                    ctx.startActivity(intent)
+                    selectedNumber = null
+                }) { Text("Call back", color = NeonGreen) }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    val intent = Intent(Intent.ACTION_DIAL)
+                    ctx.startActivity(intent)
+                    selectedNumber = null
+                }) { Text("Open dial pad", color = Color(0xFF8A96A3)) }
+            }
+        )
     }
 }
 @Composable
