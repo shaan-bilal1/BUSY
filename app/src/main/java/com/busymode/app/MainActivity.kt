@@ -289,7 +289,7 @@ fun HomeContent(
         options.drop(3).forEach { (m, label) ->
             TimeChip(label, minutes == m && isAuto, Modifier.weight(1f)) { setMinutes(m) }
         }
-        TimeChip("🌙 Until 6am", false, Modifier.weight(1f)) {
+        TimeChip(" 🌙 Until 6am", isAuto && minutes > 480, Modifier.weight(1f)) {
     val now = java.util.Calendar.getInstance()
     val target = java.util.Calendar.getInstance().apply {
         set(java.util.Calendar.HOUR_OF_DAY, 6)
