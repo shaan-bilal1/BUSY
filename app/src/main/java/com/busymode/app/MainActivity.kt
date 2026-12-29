@@ -248,9 +248,20 @@ fun HomeContent(
     Spacer(Modifier.height(18.dp))
 
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        StatusCard("📶", "Data", "ON", NeonGreen, Modifier.weight(1f)) {
-            ctx.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
-        }
+        val cm = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+val isWifi = caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true
+val isMobile = caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) == true
+val dataLabel = when {
+    isWifi -> "Wi-Fi ON"
+    isMobile -> "Data ON"
+    else -> "Data OFF"
+}
+val dataColor = if (isWifi || isMobile) NeonGreen else Color(0xFFFF5252)
+
+StatusCard("📶", "Data", dataLabel, dataColor, Modifier.weight(1f)) {
+    ctx.startActivity(Intent(Settings.ACTION_WIRELESS_SETTINGS))
+}
         StatusCard("💬", "WhatsApp", "messages ON", NeonGreen, Modifier.weight(1f)) {}
     }
     Spacer(Modifier.height(10.dp))
