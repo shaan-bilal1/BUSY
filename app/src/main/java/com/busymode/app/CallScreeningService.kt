@@ -20,10 +20,26 @@ class CallScreeningService : CallScreeningService() {
         }
 
         if (isOn) {
+            val now = System.currentTimeMillis()
+            // Emergency 3 calls in 5 minutes check
+            val lastKey = "call_times_$number"
+            val saved = prefs.getString(lastKey, "") ?: ""
+            val times = saved.split(",").mapNotNull { it.toLongOrNull() }
+                .filter { now - it <= 5 * 60_000L }
+                .toMutableList()
+            times.add(now)
+            prefs.edit().putString(lastKey, times.joinToString(",")).apply()
+
+            if (times.size >= 3) {
+                // 3rd call in 5 minutes -> let it ring (emergency)
+                prefs.edit().putString(lastKey, "").apply()
+                respondToCall(callDetails, CallResponse.Builder().build())
+                return
+            }
+
             val callerHears = prefs.getString("callerHears", "Busy") ?: "Busy"
             val autoSms = prefs.getBoolean("autoSms", false)
 
-            // Save blocked call to history
             try {
                 val time = SimpleDateFormat("dd MMM, HH:mm", Locale.getDefault()).format(Date())
                 val oldHistory = prefs.getString("history", "") ?: ""
@@ -34,7 +50,6 @@ class CallScreeningService : CallScreeningService() {
             } catch (_: Exception) {
             }
 
-            // Auto SMS reply
             if (autoSms) {
                 try {
                     val sms = SmsManager.getDefault()
@@ -43,15 +58,11 @@ class CallScreeningService : CallScreeningService() {
                 }
             }
 
-            // Block the call (Busy tone vs Phone Off)
             val builder = CallResponse.Builder()
                 .setDisallowCall(true)
                 .setRejectCall(true)
                 .setSkipCallLog(false)
                 .setSkipNotification(true)
-
-            // Note: Android does not give a direct "Phone Off" tone API,
-            // so we keep the same reject response; tone behavior depends on carrier/OS.
             respondToCall(callDetails, builder.build())
         } else {
             respondToCall(callDetails, CallResponse.Builder().build())
