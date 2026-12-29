@@ -64,8 +64,51 @@ var remaining by remember {
     var tab by remember { mutableStateOf("Home") }
 
     LaunchedEffect(isOn) {
-        prefs.edit().putBoolean("isOn", isOn).apply()
+    prefs.edit().putBoolean("isOn", isOn).apply()
+
+    val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
+    if (isOn) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+            val channel = android.app.NotificationChannel(
+                "busy_mode_channel",
+                "Busy Mode",
+                android.app.NotificationManager.IMPORTANCE_LOW
+            )
+            nm.createNotificationChannel(channel)
+        }
+
+        val turnOffIntent = android.content.Intent(ctx, TurnOffReceiver::class.java).apply {
+            action = "com.busymode.app.TURN_OFF"
+        }
+        val turnOffPending = android.app.PendingIntent.getBroadcast(
+            ctx,
+            0,
+            turnOffIntent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val openIntent = android.content.Intent(ctx, MainActivity::class.java)
+        val openPending = android.app.PendingIntent.getActivity(
+            ctx,
+            1,
+            openIntent,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = androidx.core.app.NotificationCompat.Builder(ctx, "busy_mode_channel")
+            .setSmallIcon(android.R.drawable.ic_lock_silent_mode)
+            .setContentTitle("Busy Mode is on")
+            .setContentText("Blocking normal calls. Caller hears Busy.")
+            .setOngoing(true)
+            .setContentIntent(openPending)
+            .addAction(0, "Turn Off", turnOffPending)
+            .build()
+
+        nm.notify(1001, notification)
+    } else {
+        nm.cancel(1001)
     }
+}
 
     LaunchedEffect(isOn, isAuto, minutes) {
     if (isOn && isAuto) {
