@@ -32,6 +32,13 @@
                 <action android:name="android.telecom.CallScreeningService" />
             </intent-filter>
         </service>
+        <receiver
+    android:name=".TurnOffReceiver"
+    android:exported="false">
+    <intent-filter>
+        <action android:name="com.busymode.app.TURN_OFF" />
+    </intent-filter>
+</receiver>
 
     </application>
 </manifest>
