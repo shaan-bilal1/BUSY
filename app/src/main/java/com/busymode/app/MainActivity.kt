@@ -126,9 +126,14 @@ var remaining by remember {
             HomeContent(
                 isOn = isOn, onToggle = { isOn = !isOn },
                 isAuto = isAuto, setAuto = { isAuto = it },
-                minutes = minutes, setMinutes = { m ->
-                    minutes = m; remaining = m * 60; isAuto = true; isOn = true
-                },
+               minutes = minutes, setMinutes = { m ->
+    minutes = m
+    remaining = m * 60
+    autoEndTime = System.currentTimeMillis() + m * 60_000L
+    prefs.edit().putLong("autoEndTime", autoEndTime).apply()
+    isAuto = true
+    isOn = true
+},
                 remaining = remaining
             )
         } else if (tab == "History") {
