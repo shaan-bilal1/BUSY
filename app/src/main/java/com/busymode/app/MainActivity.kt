@@ -751,18 +751,27 @@ if (showPinDialog) {
 }
 
         // Sleep Schedule + Widget (coming soon placeholders)
-        Row(
-            Modifier.fillMaxWidth()
-                .background(CardColor, RoundedCornerShape(12.dp))
-                .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("Sleep Schedule", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("11:00 PM to 6:00 AM (coming soon)", color = Color(0xFF8A96A3), fontSize = 11.sp)
-            }
-        }
+       Row(
+    Modifier.fillMaxWidth()
+        .background(CardColor, RoundedCornerShape(12.dp))
+        .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
+        .padding(14.dp),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Column(Modifier.weight(1f)) {
+        Text("Sleep Schedule", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text("Auto ON: 11:00 PM – 6:00 AM", color = Color(0xFF8A96A3), fontSize = 11.sp)
+    }
+    var sleepOn by remember { mutableStateOf(prefs.getBoolean("sleepSchedule", false)) }
+    Switch(
+        checked = sleepOn,
+        onCheckedChange = {
+            sleepOn = it
+            prefs.edit().putBoolean("sleepSchedule", it).apply()
+        },
+        colors = SwitchDefaults.colors(checkedThumbColor = NeonGreen)
+    )
+}
         Spacer(Modifier.height(12.dp))
         Row(
             Modifier.fillMaxWidth()
