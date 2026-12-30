@@ -705,6 +705,50 @@ fun SettingsScreen(prefs: android.content.SharedPreferences) {
         }
 
         Spacer(Modifier.height(12.dp))
+        var pinText by remember { mutableStateOf(prefs.getString("appPin", "") ?: "") }
+var showPinDialog by remember { mutableStateOf(false) }
+
+Row(
+    Modifier.fillMaxWidth().padding(bottom = 12.dp)
+        .background(CardColor, RoundedCornerShape(12.dp))
+        .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
+        .clickable { showPinDialog = true }
+        .padding(14.dp),
+    verticalAlignment = Alignment.CenterVertically
+) {
+    Column(Modifier.weight(1f)) {
+        Text("App Lock PIN", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text(
+            if (pinText.isEmpty()) "Not set — tap to set PIN" else "PIN is set — tap to change",
+            color = Color(0xFF8A96A3), fontSize = 11.sp
+        )
+    }
+    Text("🔒", fontSize = 18.sp)
+}
+
+if (showPinDialog) {
+    AlertDialog(
+        onDismissRequest = { showPinDialog = false },
+        title = { Text("Set App Lock PIN") },
+        text = {
+            OutlinedTextField(
+                value = pinText,
+                onValueChange = { if (it.length <= 4) pinText = it },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                prefs.edit().putString("appPin", pinText).apply()
+                showPinDialog = false
+            }) { Text("Save", color = NeonGreen) }
+        },
+        dismissButton = {
+            TextButton(onClick = { showPinDialog = false }) { Text("Cancel") }
+        }
+    )
+}
 
         // Sleep Schedule + Widget (coming soon placeholders)
         Row(
