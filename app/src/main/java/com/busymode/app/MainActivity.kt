@@ -62,6 +62,9 @@ var remaining by remember {
     )
 }
     var tab by remember { mutableStateOf("Home") }
+    var lockedTab by remember { mutableStateOf<String?>(null) }
+var pinInput by remember { mutableStateOf("") }
+var unlocked by remember { mutableStateOf(false) }
 
     LaunchedEffect(isOn) {
     prefs.edit().putBoolean("isOn", isOn).apply()
