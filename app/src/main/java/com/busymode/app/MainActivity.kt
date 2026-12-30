@@ -375,9 +375,13 @@ StatusCard("📶", "Data", dataLabel, dataColor, Modifier.weight(1f)) {
         Text("🛡️", fontSize = 20.sp)
         Spacer(Modifier.width(10.dp))
         Column {
-            Text("Blocked calls are not notified", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            Text("Callers hear a busy tone. No SMS sent.", color = Color(0xFF8A96A3), fontSize = 11.sp)
-        }
+    val autoSmsOn = ctx.getSharedPreferences("busy", Context.MODE_PRIVATE).getBoolean("autoSms", false)
+    val callerHearsTone = ctx.getSharedPreferences("busy", Context.MODE_PRIVATE).getString("callerHears", "Busy") ?: "Busy"
+    val toneText = if (callerHearsTone == "PhoneOff") "phone off" else "busy tone"
+    val smsText = if (autoSmsOn) "Auto SMS reply is ON." else "No SMS sent."
+    Text("Blocked calls are not notified", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    Text("Callers hear a $toneText. $smsText", color = Color(0xFF8A96A3), fontSize = 11.sp)
+}
     }
 }
 
