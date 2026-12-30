@@ -499,7 +499,7 @@ fun PlaceholderScreen(title: String, message: String) {
         Text(message, color = Color(0xFF8A96A3), fontSize = 14.sp, textAlign = TextAlign.Center)
     }
 }
-[30/12/2026 15:56] Mcnight: @Composable
+ @Composable
 fun HistoryScreen(prefs: android.content.SharedPreferences) {
     var raw by remember { mutableStateOf(prefs.getString("history", "") ?: "") }
     val entries = raw.trim().split("\n").filter { it.isNotBlank() }
@@ -581,7 +581,7 @@ fun HistoryScreen(prefs: android.content.SharedPreferences) {
             confirmButton = {
                 TextButton(onClick = {
                     val intent = Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$num"))
-[30/12/2026 15:56] Mcnight: ctx.startActivity(intent)
+ ctx.startActivity(intent)
                     selectedNumber = null
                 }) { Text("Call back", color = NeonGreen) }
             },
