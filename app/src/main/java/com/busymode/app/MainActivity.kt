@@ -112,7 +112,7 @@ var remaining by remember {
 
     LaunchedEffect(isOn, isAuto, minutes) {
     if (isOn && isAuto) {
-        if (autoEndTime <= System.currentTimeMillis()) {
+        if (autoEndTime <= 0L || autoEndTime <= System.currentTimeMillis()) {
             autoEndTime = System.currentTimeMillis() + minutes * 60_000L
             prefs.edit().putLong("autoEndTime", autoEndTime).apply()
         }
