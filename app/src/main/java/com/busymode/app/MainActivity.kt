@@ -281,8 +281,7 @@ fun HomeContent(
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text("📞", fontSize = 13.sp)
         Spacer(Modifier.width(6.dp))
-        Text(
-            val callerHears = ctx.getSharedPreferences("busy", Context.MODE_PRIVATE)
+        val callerHears = ctx.getSharedPreferences("busy", Context.MODE_PRIVATE)
     .getString("callerHears", "Busy") ?: "Busy"
 Text(
     if (isOn) "Caller hears " + (if (callerHears == "PhoneOff") "Phone Off" else "Busy")
@@ -290,9 +289,6 @@ Text(
     color = if (isOn) NeonGreen else Color(0xFF8A96A3),
     fontSize = 13.sp
 )
-            color = if (isOn) NeonGreen else Color(0xFF8A96A3),
-            fontSize = 13.sp
-        )
     }
 
     Spacer(Modifier.height(18.dp))
