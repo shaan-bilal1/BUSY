@@ -112,6 +112,16 @@ var unlocked by remember { mutableStateOf(false) }
         nm.cancel(1001)
     }
 }
+    LaunchedEffect(Unit) {
+    val sleepOn = prefs.getBoolean("sleepSchedule", false)
+    if (sleepOn) {
+        val cal = java.util.Calendar.getInstance()
+        val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
+        if (hour >= 23 || hour < 6) {
+            isOn = true
+        }
+    }
+}
 
     LaunchedEffect(isOn, isAuto, minutes) {
     if (isOn && isAuto) {
