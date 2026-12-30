@@ -282,7 +282,14 @@ fun HomeContent(
         Text("📞", fontSize = 13.sp)
         Spacer(Modifier.width(6.dp))
         Text(
-            if (isOn) "Caller hears Busy" else "No blocking active",
+            val callerHears = ctx.getSharedPreferences("busy", Context.MODE_PRIVATE)
+    .getString("callerHears", "Busy") ?: "Busy"
+Text(
+    if (isOn) "Caller hears " + (if (callerHears == "PhoneOff") "Phone Off" else "Busy")
+    else "No blocking active",
+    color = if (isOn) NeonGreen else Color(0xFF8A96A3),
+    fontSize = 13.sp
+)
             color = if (isOn) NeonGreen else Color(0xFF8A96A3),
             fontSize = 13.sp
         )
