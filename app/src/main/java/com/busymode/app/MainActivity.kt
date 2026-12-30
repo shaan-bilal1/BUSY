@@ -627,6 +627,21 @@ fun SettingsScreen(prefs: android.content.SharedPreferences) {
                 colors = SwitchDefaults.colors(checkedThumbColor = NeonGreen)
             )
         }
+        if (autoSms) {
+    val ctx = LocalContext.current
+    val isDefaultSms = android.provider.Settings.Secure.getString(
+        ctx.contentResolver,
+        "sms_default_application"
+    ) == "com.busymode.app"
+    if (!isDefaultSms) {
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Note: On Android 10+, Auto SMS only sends if Busy Mode is the default SMS app.",
+            color = Color(0xFFFFA726),
+            fontSize = 11.sp
+        )
+    }
+}
 
         Spacer(Modifier.height(12.dp))
 
