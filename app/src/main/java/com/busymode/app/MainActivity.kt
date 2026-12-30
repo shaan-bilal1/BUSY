@@ -233,6 +233,35 @@ var unlocked by remember { mutableStateOf(false) }
             }
         }
     }
+    lockedTab?.let { target ->
+    AlertDialog(
+        onDismissRequest = { lockedTab = null; pinInput = "" },
+        title = { Text("Enter PIN") },
+        text = {
+            OutlinedTextField(
+                value = pinInput,
+                onValueChange = { if (it.length <= 4) pinInput = it },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                if (pinInput == (prefs.getString("appPin", "") ?: "")) {
+                    unlocked = true
+                    tab = target
+                    lockedTab = null
+                    pinInput = ""
+                } else {
+                    pinInput = ""
+                }
+            }) { Text("Unlock", color = NeonGreen) }
+        },
+        dismissButton = {
+            TextButton(onClick = { lockedTab = null; pinInput = "" }) { Text("Cancel") }
+        }
+    )
+}
 }
 
 @Composable
