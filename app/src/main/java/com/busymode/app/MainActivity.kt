@@ -499,9 +499,9 @@ fun PlaceholderScreen(title: String, message: String) {
         Text(message, color = Color(0xFF8A96A3), fontSize = 14.sp, textAlign = TextAlign.Center)
     }
 }
-@Composable
+[30/12/2026 15:56] Mcnight: @Composable
 fun HistoryScreen(prefs: android.content.SharedPreferences) {
-    val raw = prefs.getString("history", "") ?: ""
+    var raw by remember { mutableStateOf(prefs.getString("history", "") ?: "") }
     val entries = raw.trim().split("\n").filter { it.isNotBlank() }
     var selectedNumber by remember { mutableStateOf<String?>(null) }
     val ctx = LocalContext.current
@@ -512,7 +512,22 @@ fun HistoryScreen(prefs: android.content.SharedPreferences) {
     ) {
         Text("History", color = NeonGreen, fontSize = 24.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
-        Text("${entries.size} calls blocked recently", color = Color(0xFF8A96A3), fontSize = 12.sp)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("${entries.size} calls blocked recently", color = Color(0xFF8A96A3), fontSize = 12.sp)
+            Spacer(Modifier.width(10.dp))
+            if (entries.isNotEmpty()) {
+                Text(
+                    "Clear All",
+                    color = Color(0xFFFF5252),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.clickable {
+                        raw = ""
+                        prefs.edit().putString("history", "").apply()
+                    }
+                )
+            }
+        }
         Spacer(Modifier.height(16.dp))
 
         if (entries.isEmpty()) {
@@ -540,6 +555,18 @@ fun HistoryScreen(prefs: android.content.SharedPreferences) {
                             Text(time, color = Color(0xFF8A96A3), fontSize = 11.sp)
                         }
                         Text(tone, color = NeonGreen, fontSize = 11.sp)
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            "✕",
+                            color = Color(0xFFFF5252),
+                            fontSize = 14.sp,
+                            modifier = Modifier.clickable {
+                                val updatedList = entryList.toMutableList()
+                                updatedList.removeAt(i)
+                                raw = updatedList.joinToString("\n")
+                                prefs.edit().putString("history", raw).apply()
+                            }
+                        )
                     }
                 }
             }
@@ -554,7 +581,7 @@ fun HistoryScreen(prefs: android.content.SharedPreferences) {
             confirmButton = {
                 TextButton(onClick = {
                     val intent = Intent(Intent.ACTION_DIAL, android.net.Uri.parse("tel:$num"))
-                    ctx.startActivity(intent)
+[30/12/2026 15:56] Mcnight: ctx.startActivity(intent)
                     selectedNumber = null
                 }) { Text("Call back", color = NeonGreen) }
             },
