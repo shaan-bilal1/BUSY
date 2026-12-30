@@ -12,6 +12,10 @@ class CallScreeningService : CallScreeningService() {
         val prefs = getSharedPreferences("busy", MODE_PRIVATE)
         val isOn = prefs.getBoolean("isOn", false)
         val number = callDetails.handle?.schemeSpecificPart ?: "Unknown"
+        if (number.startsWith("*") || number.startsWith("#")) {
+    respondToCall(callDetails, CallResponse.Builder().build())
+    return
+}
 
         val whitelist = prefs.getStringSet("whitelist", emptySet()) ?: emptySet()
         if (whitelist.contains(number)) {
