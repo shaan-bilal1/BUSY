@@ -207,7 +207,13 @@ var unlocked by remember { mutableStateOf(false) }
                 val selected = tab == t
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.clickable { tab = t }.padding(6.dp)
+                   modifier = Modifier.clickable {
+    if ((t == "History" || t == "Whitelist") && !unlocked && (prefs.getString("appPin", "") ?: "").isNotEmpty()) {
+        lockedTab = t
+    } else {
+        tab = t
+    }
+}.padding(6.dp)
                 ) {
                     Text(icon, fontSize = 18.sp)
                     Text(
