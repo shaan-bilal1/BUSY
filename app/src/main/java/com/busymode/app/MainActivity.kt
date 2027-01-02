@@ -748,7 +748,7 @@ fun SettingsScreen(prefs: android.content.SharedPreferences) {
         }
 
         Spacer(Modifier.height(12.dp))
-        var pinText by remember { mutableStateOf(prefs.getString("appPin", "") ?: "") }
+        var pinText by remember { mutableStateOf("") }
 var showPinDialog by remember { mutableStateOf(false) }
 
 Row(
