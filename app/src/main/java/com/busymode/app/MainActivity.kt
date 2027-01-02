@@ -892,3 +892,12 @@ Text(
 Spacer(Modifier.height(8.dp))
     }
 }
+fun normalizePhoneNumber(raw: String): String {
+    val digits = raw.replace(Regex("[^0-9+]"), "")
+    return when {
+        digits.startsWith("+254") -> digits
+        digits.startsWith("254") -> "+$digits"
+        digits.startsWith("0") && digits.length >= 10 -> "+254" + digits.substring(1)
+        else -> digits
+    }
+}
