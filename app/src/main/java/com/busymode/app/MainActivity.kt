@@ -668,7 +668,7 @@ fun WhitelistScreen(prefs: android.content.SharedPreferences) {
             Spacer(Modifier.width(8.dp))
             Button(
                 onClick = {
-                    val num = newNumber.trim()
+                    val num = normalizePhoneNumber(newNumber.trim())
                     if (num.isNotEmpty()) {
                         val updated = list + num
                         list = updated
