@@ -113,13 +113,19 @@ var unlocked by remember { mutableStateOf(false) }
     }
 }
     LaunchedEffect(Unit) {
-    val sleepOn = prefs.getBoolean("sleepSchedule", false)
-    if (sleepOn) {
-        val cal = java.util.Calendar.getInstance()
-        val hour = cal.get(java.util.Calendar.HOUR_OF_DAY)
-        if (hour >= 23 || hour < 6) {
-            isOn = true
+    while (true) {
+        val sleepOn = prefs.getBoolean("sleepSchedule", false)
+        if (sleepOn) {
+            val hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY)
+            val shouldBeOn = hour >= 23 || hour < 6
+            if (shouldBeOn && !isOn) {
+                isOn = true
+                isAuto = false
+            } else if (!shouldBeOn && isOn && !isAuto) {
+                isOn = false
+            }
         }
+        delay(30_000)
     }
 }
 
