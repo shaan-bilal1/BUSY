@@ -819,7 +819,7 @@ if (showPinDialog) {
         ) {
             Column(Modifier.weight(1f)) {
                 Text("Quick Widget", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("Home screen ON/OFF button (coming soon)", color = Color(0xFF8A96A3), fontSize = 11.sp)
+                Text("Long-press home screen → Widgets → Busy Mode", color = Color(0xFF8A96A3), fontSize = 11.sp)
             }
         }
     }
