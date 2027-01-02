@@ -774,12 +774,13 @@ if (showPinDialog) {
         onDismissRequest = { showPinDialog = false },
         title = { Text("Set App Lock PIN") },
         text = {
-            OutlinedTextField(
-                value = pinText,
-                onValueChange = { if (it.length <= 4) pinText = it },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
+           OutlinedTextField(
+    value = pinText,
+    onValueChange = { if (it.length <= 4 && it.all { c -> c.isDigit() }) pinText = it },
+    singleLine = true,
+    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+    modifier = Modifier.fillMaxWidth()
+)
         },
         confirmButton = {
             TextButton(onClick = {
