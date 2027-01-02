@@ -312,6 +312,7 @@ lockedTab?.let { target ->
         }
     )
 }
+}
 
 @Composable
 fun HomeContent(
