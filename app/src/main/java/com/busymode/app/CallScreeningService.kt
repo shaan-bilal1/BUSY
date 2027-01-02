@@ -18,10 +18,12 @@ class CallScreeningService : CallScreeningService() {
 }
 
         val whitelist = prefs.getStringSet("whitelist", emptySet()) ?: emptySet()
-        if (whitelist.contains(number)) {
-            respondToCall(callDetails, CallResponse.Builder().build())
-            return
-        }
+val normalizedNumber = normalizePhoneNumber(number)
+val normalizedWhitelist = whitelist.map { normalizePhoneNumber(it) }.toSet()
+if (normalizedWhitelist.contains(normalizedNumber)) {
+    respondToCall(callDetails, CallResponse.Builder().build())
+    return
+}
 
         if (isOn) {
             val now = System.currentTimeMillis()
