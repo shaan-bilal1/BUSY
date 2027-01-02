@@ -882,5 +882,13 @@ if (showPinDialog) {
                 Text("Long-press home screen → Widgets → Busy Mode", color = Color(0xFF8A96A3), fontSize = 11.sp)
             }
         }
+        Spacer(Modifier.height(24.dp))
+Text(
+    "Built by Shaanbilal",
+    color = Color(0xFF4A5560),
+    fontSize = 11.sp,
+    fontWeight = FontWeight.Medium
+)
+Spacer(Modifier.height(8.dp))
     }
 }
