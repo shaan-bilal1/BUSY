@@ -774,7 +774,7 @@ Row(
     Modifier.fillMaxWidth().padding(bottom = 12.dp)
         .background(CardColor, RoundedCornerShape(12.dp))
         .border(1.dp, CardBorder, RoundedCornerShape(12.dp))
-        .clickable { showPinDialog = true }
+        .clickable { verifyScreenLock() }
         .padding(14.dp),
     verticalAlignment = Alignment.CenterVertically
 ) {
