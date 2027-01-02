@@ -750,6 +750,25 @@ fun SettingsScreen(prefs: android.content.SharedPreferences) {
         Spacer(Modifier.height(12.dp))
         var pinText by remember { mutableStateOf("") }
 var showPinDialog by remember { mutableStateOf(false) }
+val ctxPin = LocalContext.current
+val launcherPin = androidx.activity.compose.rememberLauncherForActivityResult(
+    androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+) { result ->
+    if (result.resultCode == android.app.Activity.RESULT_OK) {
+        pinText = ""
+        showPinDialog = true
+    }
+}
+fun verifyScreenLock() {
+    val km = ctxPin.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+    val intent = km.createConfirmDeviceCredentialIntent("Verify to change App Lock PIN", "Confirm your screen lock")
+    if (intent != null) {
+        launcherPin.launch(intent)
+    } else {
+        pinText = ""
+        showPinDialog = true
+    }
+}
 
 Row(
     Modifier.fillMaxWidth().padding(bottom = 12.dp)
