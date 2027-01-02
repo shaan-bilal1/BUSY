@@ -249,17 +249,51 @@ var unlocked by remember { mutableStateOf(false) }
             }
         }
     }
-    lockedTab?.let { target ->
+   val ctxUnlock = LocalContext.current
+val forgotLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+    androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()
+) { result ->
+    if (result.resultCode == android.app.Activity.RESULT_OK) {
+        prefs.edit().putString("appPin", "").apply()
+        unlocked = true
+        tab = lockedTab ?: "Home"
+        lockedTab = null
+        pinInput = ""
+    }
+}
+
+lockedTab?.let { target ->
     AlertDialog(
         onDismissRequest = { lockedTab = null; pinInput = "" },
         title = { Text("Enter PIN") },
         text = {
-            OutlinedTextField(
-                value = pinInput,
-                onValueChange = { if (it.length <= 4) pinInput = it },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth()
-            )
+            Column {
+                OutlinedTextField(
+                    value = pinInput,
+                    onValueChange = { if (it.length <= 4 && it.all { c -> c.isDigit() }) pinInput = it },
+                    singleLine = true,
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Forgot PIN?",
+                    color = NeonGreen,
+                    fontSize = 12.sp,
+                    modifier = Modifier.clickable {
+                        val km = ctxUnlock.getSystemService(Context.KEYGUARD_SERVICE) as android.app.KeyguardManager
+                        val intent = km.createConfirmDeviceCredentialIntent("Reset App Lock PIN", "Verify screen lock")
+                        if (intent != null) {
+                            forgotLauncher.launch(intent)
+                        } else {
+                            prefs.edit().putString("appPin", "").apply()
+                            unlocked = true
+                            tab = target
+                            lockedTab = null
+                        }
+                    }
+                )
+            }
         },
         confirmButton = {
             TextButton(onClick = {
